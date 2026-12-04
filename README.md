@@ -6,7 +6,7 @@ Alfabetos, transliteração, pronúncia aproximada, vocabulário, exercícios, f
 
 ## Como executar
 
-Requisitos: Node.js 24 e npm. Para a concordância, Python 3.12 também é necessário.
+Requisitos: Node.js 24 e npm. O projeto roda no navegador, sem servidor de dados.
 
 ```bash
 npm ci
@@ -30,9 +30,11 @@ Pronúncias são aproximações didáticas. O vocabulário e as referências sã
 
 ## Arquitetura e fontes
 
-A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. Os dados pessoais dos recursos que exigem persistência usam armazenamento local do navegador. A concordância possui API FastAPI e índice local em `backend/`.
+A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. O progresso e o histórico usam o armazenamento local do navegador.
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
+
+No modo Exercício, cada cartão aparece uma vez por ciclo do baralho. Ao acabar, inicie outro ciclo para praticar de novo, sem apagar o histórico.
 
 ## Código e roteiro de estudo
 

@@ -49,6 +49,10 @@ export function queue(cards: Card[], reviews: Record<string, Review>, today: str
     (reviews[a.id]?.due ?? '').localeCompare(reviews[b.id]?.due ?? '') || a.id.localeCompare(b.id, undefined, { numeric: true }));
 }
 
+export function remainingExerciseCards(deck: readonly Card[], seen: ReadonlySet<string>): Card[] {
+  return deck.filter(card => !seen.has(card.id));
+}
+
 export function optionsFor(card: Card, deck: Card[], random = Math.random) {
   const choices = [...new Set(deck.map(item => item.name))].filter(name => name !== card.name);
   const options = [card.name];

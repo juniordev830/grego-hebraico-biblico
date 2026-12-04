@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { cards } from './cards.ts';
 import type { Card, Kind, Language } from './cards.ts';
 import { dateKey } from './dates.ts';
-import { grade, optionsFor, parseProgress, queue } from './review.ts';
+import { grade, optionsFor, parseProgress, queue, remainingExerciseCards } from './review.ts';
 import type { Grade, Progress } from './review.ts';
 import { useLocalState } from './storage.ts';
 
@@ -20,9 +20,11 @@ export default function App() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [revealed, show] = useState(false);
   const [exercise, setExercise] = useState<Exercise>();
+  const [exerciseSeen, setExerciseSeen] = useState<Set<string>>(() => new Set());
   const deck = useMemo(() => cards.filter(card => card.language === language && card.kind === kind), [language, kind]);
   const due = queue(deck, state.reviews, today);
   const current = due.find(card => !hidden.includes(card.id));
+  const exercisePool = remainingExerciseCards(deck, exerciseSeen);
   const attempts = Object.values(state.reviews).reduce((sum, review) => sum + review.attempts, 0);
   const correct = Object.values(state.reviews).reduce((sum, review) => sum + review.correct, 0);
 
@@ -30,6 +32,7 @@ export default function App() {
     setHidden([]);
     show(false);
     setExercise(undefined);
+    setExerciseSeen(new Set());
   }
 
   function record(card: Card, choice: Grade) {
@@ -54,7 +57,7 @@ export default function App() {
         </div>
         <div className="row" aria-label="Modo de estudo">
           <button aria-pressed={mode === 'cards'} onClick={() => { setMode('cards'); resetPractice(); }}>Flashcards</button>
-          <button aria-pressed={mode === 'exercise'} onClick={() => { setMode('exercise'); resetPractice(); }}>Exercício</button>
+          <button aria-pressed={mode === 'exercise'} onClick={() => { if (mode !== 'exercise') { setMode('exercise'); resetPractice(); } }}>Exercício</button>
           <button aria-pressed={mode === 'table'} onClick={() => setMode('table')}>Consultar lista</button>
         </div>
       </section>
@@ -77,10 +80,14 @@ export default function App() {
             {due.length > 0 && <button onClick={() => setHidden([])}>Rever cartões de hoje</button>}</>}
         </>}
         {mode === 'exercise' && <><h2>Reconhecimento</h2>
-          {!exercise ? <button className="primary" onClick={() => {
-            const card = deck[Math.floor(Math.random() * deck.length)];
+          {!exercise ? exercisePool.length ? <button className="primary" onClick={() => {
+            const card = exercisePool[Math.floor(Math.random() * exercisePool.length)];
             setExercise({ card, options: optionsFor(card, deck) });
+            setExerciseSeen(previous => new Set(previous).add(card.id));
           }}>Gerar pergunta</button> : <>
+            <p role="status">Você praticou todos os cartões deste baralho.</p>
+            <button onClick={() => setExerciseSeen(new Set())}>Começar novo ciclo</button>
+          </> : <>
             <div className="letter large-letter">{word(exercise.card)}</div>
             <div className="two collapse">{exercise.options.map(option => <button key={option} disabled={exercise.selected !== undefined} onClick={() => {
               setExercise({ ...exercise, selected: option });

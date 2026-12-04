@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cards } from '../src/cards.ts';
-import { grade, optionsFor, queue } from '../src/review.ts';
+import { grade, optionsFor, queue, remainingExerciseCards } from '../src/review.ts';
 
 test('o intervalo das revisões segue o calendário civil', t => {
   const previous = process.env.TZ;
@@ -39,4 +39,18 @@ test('exercício traz uma resposta correta e três alternativas distintas', () =
   const result = optionsFor(cards[0], cards.slice(0, 6), () => 0);
   assert.equal(new Set(result).size, 4);
   assert.equal(result.filter(item => item === 'Alfa').length, 1);
+});
+
+
+test('reconhecimento não reapresenta cartões vistos até começar outro ciclo', () => {
+  const deck = cards.filter(card => card.language === 'grego' && card.kind === 'alphabet');
+  const used = new Set<string>();
+  assert.ok(deck.length > 1);
+  for (let index = 0; index < deck.length; index++) {
+    const next = remainingExerciseCards(deck, used)[0];
+    assert.equal(next.id, deck[index].id);
+    used.add(next.id);
+  }
+  assert.deepEqual(remainingExerciseCards(deck, used), []);
+  assert.deepEqual(remainingExerciseCards(deck, new Set()), deck);
 });

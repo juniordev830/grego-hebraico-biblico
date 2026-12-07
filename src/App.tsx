@@ -35,6 +35,16 @@ export default function App() {
     setExerciseSeen(new Set());
   }
 
+  function nextExercise() {
+    if (!exercisePool.length) {
+      setExercise(undefined);
+      return;
+    }
+    const card = exercisePool[Math.floor(Math.random() * exercisePool.length)];
+    setExercise({ card, options: optionsFor(card, deck) });
+    setExerciseSeen(previous => new Set(previous).add(card.id));
+  }
+
   function record(card: Card, choice: Grade) {
     setState(previous => ({ reviews: { ...previous.reviews, [card.id]: grade(previous.reviews[card.id], choice, today) },
       history: [{ card: card.id, date: today, choice }, ...previous.history].slice(0, 100) }));
@@ -80,11 +90,7 @@ export default function App() {
             {due.length > 0 && <button onClick={() => setHidden([])}>Rever cartões de hoje</button>}</>}
         </>}
         {mode === 'exercise' && <><h2>Reconhecimento</h2>
-          {!exercise ? exercisePool.length ? <button className="primary" onClick={() => {
-            const card = exercisePool[Math.floor(Math.random() * exercisePool.length)];
-            setExercise({ card, options: optionsFor(card, deck) });
-            setExerciseSeen(previous => new Set(previous).add(card.id));
-          }}>Gerar pergunta</button> : <>
+          {!exercise ? exercisePool.length ? <button className="primary" onClick={nextExercise}>Gerar pergunta</button> : <>
             <p role="status">Você praticou todos os cartões deste baralho.</p>
             <button onClick={() => setExerciseSeen(new Set())}>Começar novo ciclo</button>
           </> : <>
@@ -94,7 +100,7 @@ export default function App() {
               record(exercise.card, option === exercise.card.name ? 'lembrei' : 'repetir');
             }}>{option}</button>)}</div>
             {exercise.selected && <><p role="status">{exercise.selected === exercise.card.name ? 'Correto' : 'Revise'} · {exercise.card.name} ({exercise.card.transliteration})</p>
-              <button onClick={() => setExercise(undefined)}>Próximo exercício</button></>}
+              <button onClick={nextExercise}>Próximo exercício</button></>}
           </>}
         </>}
         <p className="muted">As pronúncias escritas são aproximações didáticas. Há diferenças entre tradições; confira as fontes em cada idioma.</p>

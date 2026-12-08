@@ -4,6 +4,7 @@ import type { Card, Kind, Language } from './cards.ts';
 import { dateKey } from './dates.ts';
 import { grade, optionsFor, parseProgress, queue, remainingExerciseCards } from './review.ts';
 import type { Grade, Progress } from './review.ts';
+import { searchCards } from './search.ts';
 import { useLocalState } from './storage.ts';
 
 type Exercise = { card: Card; options: string[]; selected?: string };
@@ -16,12 +17,14 @@ export default function App() {
   const [language, setLanguage] = useState<Language>('grego');
   const [kind, setKind] = useState<Kind>('alphabet');
   const [mode, setMode] = useState<'cards' | 'exercise' | 'table'>('cards');
+  const [listQuery, setListQuery] = useState('');
   const [state, setState, storageError] = useLocalState('idiomas-v1', initial, parseProgress);
   const [hidden, setHidden] = useState<string[]>([]);
   const [revealed, show] = useState(false);
   const [exercise, setExercise] = useState<Exercise>();
   const [exerciseSeen, setExerciseSeen] = useState<Set<string>>(() => new Set());
   const deck = useMemo(() => cards.filter(card => card.language === language && card.kind === kind), [language, kind]);
+  const listedCards = mode === 'table' ? searchCards(deck, listQuery) : [];
   const due = queue(deck, state.reviews, today);
   const current = due.find(card => !hidden.includes(card.id));
   const exercisePool = remainingExerciseCards(deck, exerciseSeen);
@@ -58,10 +61,10 @@ export default function App() {
     <div className="stack">
       <section className="panel form">
         <div className="two collapse">
-          <label>Idioma<select value={language} onChange={e => {setLanguage(e.target.value as Language); resetPractice();}}>
+          <label>Idioma<select value={language} onChange={e => {setLanguage(e.target.value as Language); setListQuery(''); resetPractice();}}>
             {Object.entries(labels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
           </select></label>
-          <label>Conteúdo<select value={kind} onChange={e => {setKind(e.target.value as Kind); resetPractice();}}>
+          <label>Conteúdo<select value={kind} onChange={e => {setKind(e.target.value as Kind); setListQuery(''); resetPractice();}}>
             <option value="alphabet">Alfabeto</option><option value="words">Vocabulário</option>
           </select></label>
         </div>
@@ -73,9 +76,13 @@ export default function App() {
       </section>
       <section className="panel stack" id="pratica" tabIndex={-1}>
         {mode === 'table' && <><h2>{kind === 'alphabet' ? 'Alfabeto' : 'Vocabulário'}</h2>
-          <ul className="list">{deck.map(card => <li className="subtle letter-row" key={card.id}><div className="letter">{word(card)}</div>
+          <label>Buscar cartão<input type="search" value={listQuery} onChange={e => setListQuery(e.target.value)} /></label>
+          <p className="muted" role="status">{listedCards.length
+            ? listedCards.length + ' de ' + deck.length + ' cartões'
+            : 'Nenhum cartão encontrado.'}</p>
+          {listedCards.length > 0 && <ul className="list">{listedCards.map(card => <li className="subtle letter-row" key={card.id}><div className="letter">{word(card)}</div>
             <div><strong>{card.name} · {card.transliteration}</strong><p>{card.sound}</p>{card.reference && <small>{card.reference}</small>}</div>
-          </li>)}</ul>
+          </li>)}</ul>}
         </>}
         {mode === 'cards' && <><h2>Flashcards de revisão</h2>
           {current ? <div className="review-card stack">

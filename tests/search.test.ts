@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { searchCards } from '../src/search.ts';
+
+const first = {name: 'Pálmo inventado', transliteration: 'Brȯma', script: 'ξ\u0301λ'};
+const second = {name: 'Outro cartão', transliteration: 'Zeba', script: 'ט\u05B7ט'};
+const deck = [first, second];
+
+test('busca em cada campo sem diferenciar caixa, acentos e sinais combinantes', () => {
+  assert.deepEqual(searchCards(deck, '  PALMO  '), [first]);
+  assert.deepEqual(searchCards(deck, 'broma'), [first]);
+  assert.deepEqual(searchCards(deck, 'ξλ'), [first]);
+  assert.deepEqual(searchCards(deck, 'טט'), [second]);
+});
+
+test('preserva ordem e lista completa na busca vazia e aceita nenhum resultado', () => {
+  assert.equal(searchCards(deck, '  '), deck);
+  assert.equal(searchCards(deck, '\u0301'), deck);
+  assert.deepEqual(searchCards(deck, 'a'), [first, second]);
+  assert.deepEqual(searchCards(deck, 'inexistente'), []);
+});

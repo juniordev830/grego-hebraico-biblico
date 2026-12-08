@@ -19,3 +19,10 @@ test('preserva ordem e lista completa na busca vazia e aceita nenhum resultado',
   assert.deepEqual(searchCards(deck, 'a'), [first, second]);
   assert.deepEqual(searchCards(deck, 'inexistente'), []);
 });
+
+test('iguala sigma final, sigma medial e sigma maiúsculo na busca grega', () => {
+  const greek = {name: 'Forma fictícia', transliteration: 'Fip', script: 'Φιπός'};
+  for (const query of ['Σ', 'σ', 'ς', 'ΦΙΠΟΣ', 'φιποσ']) {
+    assert.deepEqual(searchCards([greek], query), [greek]);
+  }
+});

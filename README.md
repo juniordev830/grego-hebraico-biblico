@@ -30,7 +30,7 @@ Pronúncias são aproximações didáticas. O vocabulário e as referências sã
 
 ## Arquitetura e fontes
 
-A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. O progresso e o histórico usam o armazenamento local do navegador.
+A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. O progresso e o histórico usam o armazenamento local do navegador. Ao abrir, o app não grava progresso vazio. Se outra aba gravar depois que esta foi aberta, uma nova revisão nesta aba fica só na sessão, e o app avisa para recarregar. Não há mesclagem automática. Navegadores com Web Locks também serializam as gravações entre abas; sem essa API, use uma aba por vez para evitar gravações simultâneas.
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 

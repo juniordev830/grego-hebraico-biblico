@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { cards } from './cards.ts';
 import type { Card, Kind, Language } from './cards.ts';
 import { dateKey } from './dates.ts';
-import { grade, optionsFor, parseProgress, queue, remainingExerciseCards } from './review.ts';
+import { grade, optionsFor, parseProgress, queue, recentReviews, remainingExerciseCards } from './review.ts';
 import type { Grade, Progress } from './review.ts';
 import { searchCards } from './search.ts';
 import { useLocalState } from './storage.ts';
@@ -18,6 +18,7 @@ export default function App() {
   const [kind, setKind] = useState<Kind>('alphabet');
   const [mode, setMode] = useState<'cards' | 'exercise' | 'table'>('cards');
   const [listQuery, setListQuery] = useState('');
+  const [onlyDeckHistory, setOnlyDeckHistory] = useState(false);
   const [state, setState, storageError] = useLocalState('idiomas-v1', initial, parseProgress);
   const [hidden, setHidden] = useState<string[]>([]);
   const [revealed, show] = useState(false);
@@ -25,6 +26,7 @@ export default function App() {
   const [exerciseSeen, setExerciseSeen] = useState<Set<string>>(() => new Set());
   const deck = useMemo(() => cards.filter(card => card.language === language && card.kind === kind), [language, kind]);
   const listedCards = mode === 'table' ? searchCards(deck, listQuery) : [];
+  const visibleHistory = recentReviews(state.history, onlyDeckHistory ? deck : undefined);
   const due = queue(deck, state.reviews, today);
   const current = due.find(card => !hidden.includes(card.id));
   const exercisePool = remainingExerciseCards(deck, exerciseSeen);
@@ -127,8 +129,12 @@ export default function App() {
         <div className="stat">Acertos<strong>{attempts ? Math.round(correct * 100 / attempts) : 0}%</strong></div>
       </div>
       <h3>Últimas revisões</h3>
-      {!state.history.length && <p className="muted">Revise um cartão para começar seu histórico.</p>}
-      <ul className="list">{state.history.slice(0, 12).map((item, index) => <li className="subtle" key={item.card + ':' + index}>
+      <label className="check"><input type="checkbox" checked={onlyDeckHistory}
+        onChange={event => setOnlyDeckHistory(event.target.checked)} /> Mostrar só revisões do baralho selecionado</label>
+      {!visibleHistory.length && <p className="muted" role="status">{onlyDeckHistory
+        ? 'Ainda não há revisões neste baralho.'
+        : 'Revise um cartão para começar seu histórico.'}</p>}
+      <ul className="list">{visibleHistory.map((item, index) => <li className="subtle" key={item.card + ':' + index}>
         <strong>{cardById.get(item.card)?.name ?? item.card} · {item.choice === 'lembrei' ? 'Lembrado' : 'A repetir'}</strong>
         <small> · {item.date.split('-').reverse().join('/')}</small>
       </li>)}</ul>

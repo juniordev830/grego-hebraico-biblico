@@ -8,6 +8,12 @@ export type Progress = {
   history: Array<{ card: string; date: string; choice: Grade }>;
 };
 
+export function recentReviews(history: readonly Progress['history'][number][], deck?: readonly Pick<Card, 'id'>[]) {
+  if (deck === undefined) return history.slice(0, 12);
+  const cardIds = new Set(deck.map(card => card.id));
+  return history.filter(item => cardIds.has(item.card)).slice(0, 12);
+}
+
 function dateString(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + 'T00:00:00Z');

@@ -28,6 +28,10 @@ Em **Últimas revisões**, marque **Mostrar só revisões do baralho selecionado
 para rever até 12 tentativas recentes do idioma e conteúdo escolhidos. A
 opção não altera as estatísticas nem o progresso salvo.
 
+Quando não há flashcards disponíveis hoje, o app mostra a próxima data de
+revisão do baralho selecionado, se houver. Cartões marcados para repetir hoje
+continuam disponíveis em **Rever cartões de hoje**.
+
 ## Limitações
 
 Pronúncias são aproximações didáticas. O vocabulário e as referências são uma seleção introdutória.

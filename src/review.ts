@@ -55,6 +55,15 @@ export function queue(cards: Card[], reviews: Record<string, Review>, today: str
     (reviews[a.id]?.due ?? '').localeCompare(reviews[b.id]?.due ?? '') || a.id.localeCompare(b.id, undefined, { numeric: true }));
 }
 
+export function nextReviewDate(deck: readonly Pick<Card, 'id'>[], reviews: Record<string, Review>, today: string): string | undefined {
+  let next: string | undefined;
+  for (const card of deck) {
+    const due = reviews[card.id]?.due;
+    if (due && due > today && (!next || due < next)) next = due;
+  }
+  return next;
+}
+
 export function remainingExerciseCards(deck: readonly Card[], seen: ReadonlySet<string>): Card[] {
   return deck.filter(card => !seen.has(card.id));
 }

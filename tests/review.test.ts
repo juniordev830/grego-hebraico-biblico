@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cards } from '../src/cards.ts';
-import { grade, optionsFor, queue, remainingExerciseCards } from '../src/review.ts';
+import { grade, nextReviewDate, optionsFor, queue, remainingExerciseCards } from '../src/review.ts';
 
 test('o intervalo das revisões segue o calendário civil', t => {
   const previous = process.env.TZ;
@@ -53,4 +53,17 @@ test('reconhecimento não reapresenta cartões vistos até começar outro ciclo'
   }
   assert.deepEqual(remainingExerciseCards(deck, used), []);
   assert.deepEqual(remainingExerciseCards(deck, new Set()), deck);
+});
+
+test('próxima revisão considera apenas datas futuras no baralho selecionado', () => {
+  const [a, b, other, newCard, dueToday] = cards;
+  const reviews = {
+    [a.id]: grade(undefined, 'lembrei', '2027-01-03'),
+    [b.id]: grade(undefined, 'lembrei', '2026-12-31'),
+    [other.id]: grade(undefined, 'lembrei', '2026-12-30'),
+    [dueToday.id]: grade(undefined, 'repetir', '2026-12-30'),
+  };
+  assert.equal(nextReviewDate([a, b, newCard, dueToday], reviews, '2026-12-30'), '2027-01-01');
+  assert.equal(nextReviewDate([newCard, dueToday], reviews, '2026-12-30'), undefined);
+  assert.equal(nextReviewDate([a, b], reviews, '2027-01-04'), undefined);
 });

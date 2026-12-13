@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { cards } from './cards.ts';
 import type { Card, Kind, Language } from './cards.ts';
 import { dateKey } from './dates.ts';
-import { grade, optionsFor, parseProgress, queue, recentReviews, remainingExerciseCards } from './review.ts';
+import { grade, nextReviewDate, optionsFor, parseProgress, queue, recentReviews, remainingExerciseCards } from './review.ts';
 import type { Grade, Progress } from './review.ts';
 import { searchCards } from './search.ts';
 import { useLocalState } from './storage.ts';
@@ -28,6 +28,7 @@ export default function App() {
   const listedCards = mode === 'table' ? searchCards(deck, listQuery) : [];
   const visibleHistory = recentReviews(state.history, onlyDeckHistory ? deck : undefined);
   const due = queue(deck, state.reviews, today);
+  const upcoming = due.length === 0 ? nextReviewDate(deck, state.reviews, today) : undefined;
   const current = due.find(card => !hidden.includes(card.id));
   const exercisePool = remainingExerciseCards(deck, exerciseSeen);
   const attempts = Object.values(state.reviews).reduce((sum, review) => sum + review.attempts, 0);
@@ -96,6 +97,7 @@ export default function App() {
                 <button className="primary" onClick={() => {record(current, 'lembrei'); show(false);}}>Lembrei</button></div>
             </> : <button className="primary" onClick={() => show(true)}>Revelar</button>}
           </div> : <><p>Você revisou os cartões disponíveis neste baralho por enquanto.</p>
+            {upcoming && <p>Próxima revisão: <time dateTime={upcoming}>{upcoming.split('-').reverse().join('/')}</time></p>}
             {due.length > 0 && <button onClick={() => setHidden([])}>Rever cartões de hoje</button>}</>}
         </>}
         {mode === 'exercise' && <><h2>Reconhecimento</h2>

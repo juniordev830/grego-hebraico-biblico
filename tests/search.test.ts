@@ -26,3 +26,10 @@ test('iguala sigma final, sigma medial e sigma maiúsculo na busca grega', () =>
     assert.deepEqual(searchCards([greek], query), [greek]);
   }
 });
+
+test('combina termos de campos diferentes, em qualquer ordem, sem misturar cartões', () => {
+  assert.deepEqual(searchCards(deck, ' ξλ\tPALMO   broma '), [first]);
+  assert.deepEqual(searchCards(deck, 'cartao Zeba'), [second]);
+  assert.deepEqual(searchCards(deck, 'palmo zeba'), []);
+  assert.deepEqual(searchCards(deck, 'palmo inventado'), [first]);
+});

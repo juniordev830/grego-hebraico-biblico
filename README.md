@@ -27,6 +27,8 @@ Escolha idioma e conteúdo, revele os cartões e registre se lembrou.
 Na tabela, combine palavras do nome, da transliteração ou da escrita bíblica
 na mesma busca. A ordem dos termos não importa; todos precisam aparecer no
 mesmo cartão do baralho selecionado. A busca ignora caixa e acentos.
+No hebraico, a forma comum e a forma final também são equivalentes na
+busca: `שלומ` encontra `שָׁלוֹם`, sem mudar a grafia exibida.
 
 Em **Últimas revisões**, marque **Mostrar só revisões do baralho selecionado**
 para rever até 12 tentativas recentes do idioma e conteúdo escolhidos. A

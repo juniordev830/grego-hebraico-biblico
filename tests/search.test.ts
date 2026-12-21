@@ -33,3 +33,20 @@ test('combina termos de campos diferentes, em qualquer ordem, sem misturar cart�
   assert.deepEqual(searchCards(deck, 'palmo zeba'), []);
   assert.deepEqual(searchCards(deck, 'palmo inventado'), [first]);
 });
+
+test('iguala as cinco formas finais do hebraico apenas na busca', () => {
+  const hebrew = [
+    {name: 'Paz', transliteration: 'shalom', script: 'שָׁלוֹם'},
+    {name: 'Rei', transliteration: 'melekh', script: 'מֶלֶךְ'},
+    {name: 'Filho', transliteration: 'ben', script: 'בֵּן'},
+    {name: 'Nariz', transliteration: 'af', script: 'אַף'},
+    {name: 'Terra', transliteration: 'erets', script: 'אֶרֶץ'},
+  ];
+  const searches = ['שלומ', 'מלכ', 'בנ', 'אפ', 'ארצ'];
+  for (const [i, query] of searches.entries()) {
+    const results = searchCards(hebrew, query);
+    assert.deepEqual(results, [hebrew[i]]);
+    assert.equal(results[0].script, hebrew[i].script);
+  }
+  assert.deepEqual(searchCards(hebrew, 'שלום'), [hebrew[0]]);
+});

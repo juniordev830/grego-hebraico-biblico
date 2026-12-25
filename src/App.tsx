@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { cards } from './cards.ts';
 import type { Card, Kind, Language } from './cards.ts';
 import { dateKey } from './dates.ts';
-import { grade, nextReviewDate, optionsFor, parseProgress, queue, recentReviews, remainingExerciseCards } from './review.ts';
+import { MAX_BACKUP_BYTES, grade, nextReviewDate, optionsFor, parseProgress, queue, recentReviews, remainingExerciseCards } from './review.ts';
 import type { Grade, Progress } from './review.ts';
 import { searchCards } from './search.ts';
 import { useLocalState } from './storage.ts';
@@ -20,6 +20,38 @@ export default function App() {
   const [listQuery, setListQuery] = useState('');
   const [onlyDeckHistory, setOnlyDeckHistory] = useState(false);
   const [state, setState, storageError] = useLocalState('idiomas-v1', initial, parseProgress);
+  const restoreAttempt = useRef(0);
+  const [backupStatus, setBackupStatus] = useState('');
+  function downloadBackup(raw: string, filename: string) {
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = filename; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function exportBackup() { downloadBackup(JSON.stringify(state), 'progresso-idiomas.json'); }
+  function exportStoredBackup() {
+    try {
+      const raw = localStorage.getItem('idiomas-v1');
+      if (raw === null) { setBackupStatus('Nenhum progresso anterior está disponível neste perfil.'); return; }
+      downloadBackup(raw, 'progresso-original.json');
+      setBackupStatus('Cópia original exportada sem alteração. Pode conter dados inválidos ou antigos.');
+    } catch { setBackupStatus('O navegador não permitiu ler o progresso original.'); }
+  }
+  async function restoreBackup(file: File | undefined) {
+    const attempt = ++restoreAttempt.current;
+    if (!file) return;
+    try {
+      if (file.size > MAX_BACKUP_BYTES) throw new Error();
+      const restored = parseProgress(new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer()));
+      if (attempt !== restoreAttempt.current) return;
+      if (!window.confirm('Substituir o progresso desta sessão pelo backup? Exporte o progresso atual antes de confirmar.')) return;
+      setState(restored);
+      resetPractice();
+      setBackupStatus('Backup carregado nesta sessão. Confira avisos de armazenamento antes de fechar.');
+    } catch {
+      if (attempt === restoreAttempt.current) setBackupStatus('Backup inválido. Progresso preservado.');
+    }
+  }
   const [hidden, setHidden] = useState<string[]>([]);
   const [revealed, show] = useState(false);
   const [exercise, setExercise] = useState<Exercise>();
@@ -130,6 +162,12 @@ export default function App() {
         <div className="stat">Tentativas<strong>{attempts}</strong></div>
         <div className="stat">Acertos<strong>{attempts ? Math.round(correct * 100 / attempts) : 0}%</strong></div>
       </div>
+      <button onClick={exportBackup}>Exportar backup JSON</button>
+      {storageError && <button onClick={exportStoredBackup}>Exportar progresso original do navegador</button>}
+      <label>Restaurar backup JSON<input type="file" accept=".json,application/json" onChange={e => {
+        const file = e.target.files?.[0]; e.target.value = ''; void restoreBackup(file);
+      }} /></label>
+      <p role="status">{backupStatus}</p>
       <h3>Últimas revisões</h3>
       <label className="check"><input type="checkbox" checked={onlyDeckHistory}
         onChange={event => setOnlyDeckHistory(event.target.checked)} /> Mostrar só revisões do baralho selecionado</label>

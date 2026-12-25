@@ -6,6 +6,6 @@ export function dateKey(date = new Date()): string {
 export function addDays(day: string, offset: number): string {
   const date = new Date(day + 'T00:00:00Z');
   date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().split('T', 1)[0];
+  return date.getUTCFullYear() > 9999 ? '9999-12-31' : date.toISOString().split('T', 1)[0];
 }
 

@@ -1,0 +1,5 @@
+STEP Bible — https://www.stepbible.org
+STEPBible-Data, https://github.com/STEPBible/STEPBible-Data
+Dados inicialmente criados por Tyndale House Cambridge, atualmente curados por STEP Bible.
+Licença da fonte: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Seleção didática local: formas, transliterações, glosas breves em português e referências Strong; não contém o corpus nem arquivos de léxicos da fonte. A proveniência por entrada não foi registrada no histórico original; o aviso não implica endosso nem autoria de dados de terceiros pelo projeto.

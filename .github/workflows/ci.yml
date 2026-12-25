@@ -21,3 +21,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: python3 tests/package_test.py
+      - name: Pacote reproduzível e instalação independente
+        run: |
+          python3 scripts/package.py "$RUNNER_TEMP/grego-a.zip"
+          python3 scripts/package.py "$RUNNER_TEMP/grego-b.zip"
+          cmp "$RUNNER_TEMP/grego-a.zip" "$RUNNER_TEMP/grego-b.zip"
+          unzip -q "$RUNNER_TEMP/grego-a.zip" -d "$RUNNER_TEMP/grego-clean"
+          cd "$RUNNER_TEMP/grego-clean"
+          npm ci
+          npm test
+          npm run build
+          python3 tests/package_test.py
+          npm run test:e2e
+          diff -r "$GITHUB_WORKSPACE/dist" dist

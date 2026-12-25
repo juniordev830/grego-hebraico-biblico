@@ -34,8 +34,9 @@ export function useLocalState<T>(key: string, fallback: T, decode: (raw: string)
     function persist() {
       if (!active) return; // This render may have been replaced while waiting for the lock.
       const raw = JSON.stringify(state);
+      decode(raw);
       if (!persistIfUnchanged(localStorage, key, lastSaved.current.raw, raw)) {
-        setError('Outra aba alterou o progresso. A nova revisão não foi salva e fica nesta sessão. Recarregue para abrir o progresso salvo.');
+        setError('Outra aba alterou o progresso. A nova revisão não foi salva e fica nesta sessão. Exporte seu backup antes de recarregar para abrir o progresso salvo.');
         return;
       }
       lastSaved.current = { value: state, raw };
@@ -48,11 +49,11 @@ export function useLocalState<T>(key: string, fallback: T, decode: (raw: string)
 
     try {
       if (navigator.locks) void navigator.locks.request('grego-hebraico-biblico:' + key, persist).catch(reportFailure);
-      else persist();
+      else setError('Navegador sem Web Locks: progresso permanece nesta sessão. Exporte o backup antes de sair.');
     } catch {
       reportFailure();
     }
     return () => { active = false; };
-  }, [key, state, initial.error]);
+  }, [key, state, initial.error, decode]);
   return [state, setState, error];
 }

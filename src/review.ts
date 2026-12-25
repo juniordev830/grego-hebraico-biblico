@@ -21,16 +21,25 @@ function dateString(value: unknown): value is string {
 }
 
 function count(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000;
 }
 
+export const MAX_BACKUP_BYTES = 1_000_000;
+function cardId(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value) && value !== 'constructor' && value !== 'prototype';
+}
+function exactKeys(value: object, keys: string[]) {
+  return Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
 export function parseProgress(raw: string): Progress {
+  if (new TextEncoder().encode(raw).length > MAX_BACKUP_BYTES) throw new Error('Progresso de revisão inválido.');
+
   const progress: Partial<Progress> | null = JSON.parse(raw);
-  if (!progress || !progress.reviews || typeof progress.reviews !== 'object' || Array.isArray(progress.reviews)
-      || !Object.values(progress.reviews).every(entry => entry && dateString(entry.due)
+  if (!progress || !exactKeys(progress, ['reviews', 'history']) || !progress.reviews || typeof progress.reviews !== 'object' || Array.isArray(progress.reviews)
+      || !Object.entries(progress.reviews).every(([id, entry]) => cardId(id) && entry && exactKeys(entry, ['due','attempts','correct','streak']) && dateString(entry.due)
         && count(entry.attempts) && count(entry.correct) && count(entry.streak)
         && entry.correct <= entry.attempts && entry.streak <= entry.correct)
-      || !Array.isArray(progress.history) || !progress.history.every(entry => entry && typeof entry.card === 'string'
+      || !Array.isArray(progress.history) || progress.history.length > 100 || !progress.history.every(entry => entry && exactKeys(entry, ['card','date','choice']) && cardId(entry.card)
         && dateString(entry.date) && (entry.choice === 'repetir' || entry.choice === 'lembrei'))) {
     throw new Error('Progresso de revisão inválido.');
   }
@@ -40,13 +49,13 @@ export function parseProgress(raw: string): Progress {
 
 export function grade(previous: Review | undefined, choice: Grade, today: string): Review {
   const correct = choice === 'lembrei';
-  const streak = correct ? (previous?.streak ?? 0) + 1 : 0;
+  const streak = correct ? Math.min(1_000_000_000, (previous?.streak ?? 0) + 1) : 0;
   const intervals = [1, 3, 7, 14, 30];
   return {
     streak,
     due: addDays(today, correct ? intervals[Math.min(streak - 1, intervals.length - 1)] : 0),
-    attempts: (previous?.attempts ?? 0) + 1,
-    correct: (previous?.correct ?? 0) + Number(correct),
+    attempts: Math.min(1_000_000_000, (previous?.attempts ?? 0) + 1),
+    correct: Math.min(1_000_000_000, (previous?.correct ?? 0) + Number(correct)),
   };
 }
 
